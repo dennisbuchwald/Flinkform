@@ -92,10 +92,56 @@
 	// it resolves light, leaving the submit button white-on-white and
 	// effectively invisible. #1e1e1e guarantees a visible button out of the
 	// box (matching WordPress' default near-black), white label on top.
-	--flinkform-color-primary: var(--wp--preset--color--primary, #1e1e1e);
-	--flinkform-color-on-primary: var(--wp--preset--color--background, #fff);
-	--flinkform-border-radius: var(--wp--custom--border--radius, 6px);
+	//
+	// 1.15.3: the theme comes first. `--flinkform-theme-*` is printed by
+	// Theme\ButtonStyles from the theme's own button style (theme.json
+	// `styles.elements.button`, merged with Site Editor changes) — that is
+	// what makes the form match on block themes, whatever their palette
+	// names are. Classic themes have no button entry, so the chain below
+	// tries the accent names the big classic themes register in the block
+	// editor palette: Kadence (theme-palette1, which WordPress prints as
+	// theme-palette-1), Astra (ast-global-color-0),
+	// Blocksy (palette-color-1), GeneratePress (accent). Each step only
+	// applies when the property is actually defined, so order is priority.
+	--flinkform-color-primary: var(
+		--flinkform-theme-primary,
+		var(
+			--wp--preset--color--primary,
+			var(
+				--wp--preset--color--theme-palette-1,
+				var(
+					--wp--preset--color--ast-global-color-0,
+					var(
+						--wp--preset--color--palette-color-1,
+						var(--wp--preset--color--accent, #1e1e1e)
+					)
+				)
+			)
+		)
+	);
+	--flinkform-color-on-primary: var(
+		--flinkform-theme-on-primary,
+		var(--wp--preset--color--background, #fff)
+	);
+	// A theme's own general radius (custom.border.radius) wins over the
+	// radius we take from its buttons.
+	--flinkform-border-radius: var(
+		--wp--custom--border--radius,
+		var(--flinkform-theme-radius, 6px)
+	);
 	--flinkform-field-gap: var(--wp--preset--spacing--40, 1.25rem);
+
+	// Classic themes give us an accent from their palette but no text
+	// colour for it, and a user can set that accent to anything light.
+	// Where the browser can compute it, the label is black or white by the
+	// accent's lightness instead, so a light accent never gets white text.
+	// A theme's own paired text colour and the Style panel still win.
+	@supports (color: oklch(from red clamp(0, (0.62 - l) * 1000, 1) 0 0)) {
+		--flinkform-color-on-primary: var(
+			--flinkform-theme-on-primary,
+			oklch(from var(--flinkform-color-primary) clamp(0, (0.62 - l) * 1000, 1) 0 0)
+		);
+	}
 	// Extra vertical room every row needs when the label is lifted out of
 	// the field. Zero for every label position except floating, and added
 	// to the ROW gap only — never to the column gap, which is horizontal.
@@ -450,7 +496,11 @@
 	// the primary submit looks like.
 	&__nav--back {
 		font: inherit;
-		padding: 0.65em 1.25em;
+		// Same size as the Next button next to it, which takes the
+		// theme's button padding and font size.
+		font-size: var(--flinkform-theme-button-font-size, inherit);
+		line-height: inherit;
+		padding: var(--flinkform-theme-button-padding, 0.65em 1.25em);
 		border: 0;
 		background: transparent;
 		color: inherit;
@@ -514,8 +564,23 @@
 	// background/border/colour rules on top.
 	&__submit {
 		font: inherit;
-		padding: 0.65em 1.5em;
-		border-radius: var(--flinkform-border-radius);
+		// Typography and padding of the theme's own buttons, when it has
+		// them (Theme\ButtonStyles). Unset properties fall through to
+		// what the form inherits, exactly like before 1.15.3.
+		font-family: var(--flinkform-theme-button-font-family, inherit);
+		font-size: var(--flinkform-theme-button-font-size, inherit);
+		font-weight: var(--flinkform-theme-button-font-weight, inherit);
+		// letter-spacing and text-transform come from Theme\ButtonStyles
+		// as real declarations, and only when the theme sets them, so a
+		// classic theme's own `button` rules keep working.
+		line-height: inherit;
+		padding: var(--flinkform-theme-button-padding, 0.65em 1.5em);
+		// --flinkform-button-radius is the Style panel's radius (render.php
+		// mirrors it here so a per-form choice still beats the theme).
+		border-radius: var(
+			--flinkform-button-radius,
+			var(--flinkform-theme-button-radius, var(--flinkform-border-radius))
+		);
 		cursor: pointer;
 		position: relative;
 		transition: opacity 0.15s ease, background-color 0.15s ease;
@@ -1031,7 +1096,7 @@
 		input:checked + span {
 			background: var(--flinkform-color-primary);
 			border-color: var(--flinkform-color-primary);
-			color: #fff;
+			color: var(--flinkform-color-on-primary, #fff);
 		}
 
 		input:focus-visible + span {
@@ -1797,6 +1862,6 @@ html:not(.flinkform-js) .flinkform-form--deferred .flinkform-form__form {
 	padding: 0.6em 1.2em;
 	border-radius: var(--flinkform-border-radius, 8px);
 	background: var(--flinkform-button-bg, var(--flinkform-color-primary, #1e1e1e));
-	color: var(--flinkform-button-color, #fff);
+	color: var(--flinkform-button-color, var(--flinkform-color-on-primary, #fff));
 	text-decoration: none;
 }

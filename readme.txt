@@ -4,7 +4,7 @@ Tags: contact form, kontaktformular, dsgvo, block editor, multi step form
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.15.2
+Stable tag: 1.15.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,7 +66,7 @@ The optional Pro add-on adds Stripe payments (card, SEPA direct debit, Apple Pay
 
 **Styling**
 
-* Colours, typography, spacing and border radius come from your theme's theme.json
+* Looks like your site out of the box: the submit button takes your theme's own button style (colours, corner radius, padding, font), fields follow your theme's typography and palette
 * Style panel: primary colour, field style (bordered, soft, underline, minimal), label position (above, beside, floating, placeholder), submit button style (fill, outline, ghost) and colours for labels and help texts
 
 **Notifications**
@@ -162,7 +162,7 @@ Yes. The block editor, the admin screens and all texts visitors see are translat
 
 = Does Flinkform work with my theme? =
 
-Yes. Flinkform reads your theme's design tokens from `theme.json` and inherits colours, typography, spacing and border radius automatically. It is tested with GeneratePress, Twenty Twenty-Five, Astra and Kadence.
+Yes. Flinkform reads your theme's styles from `theme.json` and the Site Editor: the submit button gets your theme's own button colours, corner radius, padding and font, and the fields follow your theme's typography and palette. Classic themes that don't describe their buttons in theme.json give the button their accent colour instead (GeneratePress, Astra, Kadence, Blocksy). Colours and radius you set in the form's Style panel always win. Tested with Twenty Twenty-Five, Twenty Twenty-Four, Twenty Twenty-Three, Ollie, GeneratePress, Astra, Kadence and Blocksy.
 
 = How does the spam protection work? =
 
@@ -200,6 +200,12 @@ WordPress 6.5 or higher and PHP 8.1 or higher. Flinkform uses modern WordPress A
 6. The form takes colours and fonts from your theme's theme.json
 
 == Changelog ==
+
+= 1.15.3 =
+* New: the submit button takes your theme's own button style. Colours, corner radius, padding and font come from theme.json and the Site Editor, so a new form matches the buttons on the rest of your site without any setting. Classic themes give the button their accent colour (GeneratePress, Astra, Kadence, Blocksy).
+* Fix: in themes with a light button colour (e.g. Twenty Twenty-Three) the button text now uses the theme's text colour instead of white, so it stays readable.
+* Colours and radius set in the form's Style panel still take priority.
+* Tested up to WordPress 7.2.
 
 = 1.15.2 =
 * Changed: the Black Week notice says what Pro does for your forms, shows the price and the days left, and mentions how many submissions your forms have collected (counted on your site, nothing is sent anywhere).
@@ -280,6 +286,9 @@ WordPress 6.5 or higher and PHP 8.1 or higher. Flinkform uses modern WordPress A
 The complete release history is in `changelog.txt`, shipped with the plugin and available at https://github.com/dennisbuchwald/Flinkform/blob/main/changelog.txt
 
 == Upgrade Notice ==
+
+= 1.15.3 =
+The submit button now matches your theme's buttons automatically. Forms with their own colours in the Style panel keep them.
 
 = 1.15.2 =
 Clearer Black Week notice, now in German right away. No changes to your forms.

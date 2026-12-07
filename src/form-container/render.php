@@ -234,14 +234,29 @@ $inline_style_parts = [];
 if ( '' !== $primary_color ) {
 	$inline_style_parts[] = '--flinkform-color-primary:' . $primary_color;
 }
+// A colour chosen in the Style panel keeps the label colour it always had.
+// Since 1.15.3 the default label colour comes from the theme's button,
+// which was picked for the theme's button background, not for this one.
+if ( '' !== $primary_color || '' !== $button_color ) {
+	$inline_style_parts[] = '--flinkform-color-on-primary:var(--wp--preset--color--background,#fff)';
+}
 if ( null !== $border_radius_px ) {
 	$inline_style_parts[] = '--flinkform-border-radius:' . $border_radius_px . 'px';
+	// The button follows the theme's button radius by default; an explicit
+	// per-form radius has to win there too.
+	$inline_style_parts[] = '--flinkform-button-radius:' . $border_radius_px . 'px';
 }
 if ( '' !== $button_color ) {
 	$inline_style_parts[] = '--flinkform-button-bg:' . $button_color;
 }
 if ( '' !== $button_text_color ) {
 	$inline_style_parts[] = '--flinkform-button-color:' . $button_text_color;
+	// Only a text colour picked: it was chosen against the neutral dark
+	// fill the button had before 1.15.3, not against the theme's button
+	// colour, so keep that fill.
+	if ( '' === $primary_color && '' === $button_color ) {
+		$inline_style_parts[] = '--flinkform-button-bg:#1e1e1e';
+	}
 }
 if ( '' !== $button_border_color ) {
 	$inline_style_parts[] = '--flinkform-button-border-color:' . $button_border_color;

@@ -159,12 +159,30 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	}
 	if ( typeof borderRadius === 'number' ) {
 		editorStyle[ '--flinkform-border-radius' ] = `${ borderRadius }px`;
+		// Mirrors render.php: a per-form radius beats the theme's button radius.
+		editorStyle[ '--flinkform-button-radius' ] = `${ borderRadius }px`;
 	}
 	if ( typeof buttonColor === 'string' && buttonColor !== '' ) {
 		editorStyle[ '--flinkform-button-bg' ] = buttonColor;
 	}
+	// Mirrors render.php: a colour picked in the Style panel keeps the
+	// label colour it always had instead of the theme button's text colour.
+	if (
+		( typeof primaryColor === 'string' && primaryColor !== '' ) ||
+		( typeof buttonColor === 'string' && buttonColor !== '' )
+	) {
+		editorStyle[ '--flinkform-color-on-primary' ] =
+			'var(--wp--preset--color--background, #fff)';
+	}
 	if ( typeof buttonTextColor === 'string' && buttonTextColor !== '' ) {
 		editorStyle[ '--flinkform-button-color' ] = buttonTextColor;
+		// Mirrors render.php: a lone text colour keeps the neutral dark fill.
+		if (
+			! ( typeof primaryColor === 'string' && primaryColor !== '' ) &&
+			! ( typeof buttonColor === 'string' && buttonColor !== '' )
+		) {
+			editorStyle[ '--flinkform-button-bg' ] = '#1e1e1e';
+		}
 	}
 	if ( typeof buttonBorderColor === 'string' && buttonBorderColor !== '' ) {
 		editorStyle[ '--flinkform-button-border-color' ] = buttonBorderColor;
