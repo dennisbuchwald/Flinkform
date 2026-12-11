@@ -66,6 +66,8 @@ final class Plugin {
 		( new Blocks\DefaultStrings() )->register();
 		// The submit button takes its look from the theme's own buttons.
 		( new Theme\ButtonStyles() )->register();
+		// Fields and labels take theirs from the theme's form elements.
+		( new Theme\FieldStyles() )->register();
 
 		// Forms indexer registers its cache-invalidation hooks on both
 		// front and back ends — a save_post during a REST request needs

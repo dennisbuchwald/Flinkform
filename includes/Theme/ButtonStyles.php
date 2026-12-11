@@ -121,8 +121,8 @@ final class ButtonStyles {
 			return [];
 		}
 
-		$button = wp_get_global_styles( [ 'elements', 'button' ] );
-		if ( ! is_array( $button ) || ! $button ) {
+		$button = self::global_style( [ 'elements', 'button' ] );
+		if ( ! $button ) {
 			return [];
 		}
 
@@ -134,10 +134,35 @@ final class ButtonStyles {
 		}
 
 		// Themes may style the button block instead of the button element.
-		$block = wp_get_global_styles( [ 'blocks', 'core/button' ] );
-		$block = is_array( $block ) ? $block : [];
+		$block = self::global_style( [ 'blocks', 'core/button' ] );
 
 		return self::tokens_from( $button, $core, $block );
+	}
+
+	/**
+	 * One branch of the merged global styles, or [] when the theme has none.
+	 *
+	 * Not `wp_get_global_styles( $path )`: for a path that does not exist
+	 * it returns the WHOLE styles tree (its default is the tree itself), so
+	 * a theme without a button block style handed us the page's root
+	 * padding and typography as if they were the button's.
+	 *
+	 * @internal Shared with FieldStyles.
+	 * @param string[] $path Keys below `styles`.
+	 * @return array<string, mixed>
+	 */
+	public static function global_style( array $path ): array {
+		if ( ! function_exists( 'wp_get_global_styles' ) ) {
+			return [];
+		}
+		// One merge per request: button and field styles read five branches.
+		static $styles = null;
+		if ( null === $styles ) {
+			$styles = wp_get_global_styles();
+			$styles = is_array( $styles ) ? $styles : [];
+		}
+		$branch = self::dig( $styles, $path );
+		return is_array( $branch ) ? $branch : [];
 	}
 
 	/**
@@ -231,14 +256,16 @@ final class ButtonStyles {
 	}
 
 	/**
-	 * Drop pseudo-state entries (`:hover`, `:focus`, ...).
+	 * Drop pseudo-state entries (`:hover`, `:focus`, ...) and responsive
+	 * states (`@mobile`, `@tablet`, WordPress 7.2).
 	 *
+	 * @internal Shared with FieldStyles.
 	 * @param array<string, mixed> $style Style array.
 	 * @return array<string, mixed>
 	 */
-	private static function base_state( array $style ): array {
+	public static function base_state( array $style ): array {
 		foreach ( array_keys( $style ) as $key ) {
-			if ( is_string( $key ) && str_starts_with( $key, ':' ) ) {
+			if ( is_string( $key ) && ( str_starts_with( $key, ':' ) || str_starts_with( $key, '@' ) ) ) {
 				unset( $style[ $key ] );
 			}
 		}
@@ -294,11 +321,12 @@ final class ButtonStyles {
 	/**
 	 * One cleaned value, or '' if unset or inherited.
 	 *
+	 * @internal Shared with FieldStyles.
 	 * @param array<string, mixed> $button Merged style.
 	 * @param string[]             $path   Keys.
 	 * @return string
 	 */
-	private static function value( array $button, array $path ): string {
+	public static function value( array $button, array $path ): string {
 		$value = self::dig( $button, $path );
 		if ( ! is_string( $value ) && ! is_int( $value ) && ! is_float( $value ) ) {
 			return '';
@@ -314,10 +342,11 @@ final class ButtonStyles {
 	 * Padding as one shorthand. Needs all four sides; a theme that sets only
 	 * some of them gets our default rather than a lopsided button.
 	 *
+	 * @internal Shared with FieldStyles.
 	 * @param array<string, mixed> $button Merged style.
 	 * @return string
 	 */
-	private static function padding( array $button ): string {
+	public static function padding( array $button ): string {
 		$padding = self::dig( $button, [ 'spacing', 'padding' ] );
 		if ( is_string( $padding ) ) {
 			return self::value( $button, [ 'spacing', 'padding' ] );
@@ -441,11 +470,12 @@ final class ButtonStyles {
 	/**
 	 * Nested array lookup.
 	 *
+	 * @internal Shared with FieldStyles.
 	 * @param array<string, mixed> $data Array to read.
 	 * @param string[]             $path Keys.
 	 * @return mixed
 	 */
-	private static function dig( array $data, array $path ) {
+	public static function dig( array $data, array $path ) {
 		foreach ( $path as $key ) {
 			if ( ! is_array( $data ) || ! array_key_exists( $key, $data ) ) {
 				return null;

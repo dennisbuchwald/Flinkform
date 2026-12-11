@@ -156,11 +156,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	const editorStyle = {};
 	if ( typeof primaryColor === 'string' && primaryColor !== '' ) {
 		editorStyle[ '--flinkform-color-primary' ] = primaryColor;
+		// Mirrors render.php: the focus ring follows this colour (1.16.0).
+		editorStyle[ '--flinkform-focus-ring' ] = `2px solid ${ primaryColor }`;
 	}
 	if ( typeof borderRadius === 'number' ) {
 		editorStyle[ '--flinkform-border-radius' ] = `${ borderRadius }px`;
 		// Mirrors render.php: a per-form radius beats the theme's button radius.
 		editorStyle[ '--flinkform-button-radius' ] = `${ borderRadius }px`;
+		// …and the theme's input radius (1.16.0).
+		editorStyle[ '--flinkform-input-radius' ] = `${ borderRadius }px`;
 	}
 	if ( typeof buttonColor === 'string' && buttonColor !== '' ) {
 		editorStyle[ '--flinkform-button-bg' ] = buttonColor;

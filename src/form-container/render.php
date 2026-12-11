@@ -233,6 +233,8 @@ if ( $is_deferred && ! $is_success ) {
 $inline_style_parts = [];
 if ( '' !== $primary_color ) {
 	$inline_style_parts[] = '--flinkform-color-primary:' . $primary_color;
+	// The focus ring follows this colour, not the theme's focus outline (1.16.0).
+	$inline_style_parts[] = '--flinkform-focus-ring:2px solid ' . $primary_color;
 }
 // A colour chosen in the Style panel keeps the label colour it always had.
 // Since 1.15.3 the default label colour comes from the theme's button,
@@ -245,6 +247,8 @@ if ( null !== $border_radius_px ) {
 	// The button follows the theme's button radius by default; an explicit
 	// per-form radius has to win there too.
 	$inline_style_parts[] = '--flinkform-button-radius:' . $border_radius_px . 'px';
+	// Same for the fields, which follow the theme's input radius (1.16.0).
+	$inline_style_parts[] = '--flinkform-input-radius:' . $border_radius_px . 'px';
 }
 if ( '' !== $button_color ) {
 	$inline_style_parts[] = '--flinkform-button-bg:' . $button_color;

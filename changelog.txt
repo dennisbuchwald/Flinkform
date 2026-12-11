@@ -4,6 +4,28 @@ Flinkform changelog
 Full release history of the free Flinkform plugin. The readme.txt shown on
 WordPress.org lists only the most recent releases.
 
+= 1.16.0 =
+* New: fields and labels take your theme's form field style. Background, border, corner radius, padding, font and focus colour come from theme.json (text inputs, selects, labels) and from the Site Editor in WordPress 7.2, so the form's fields match the other fields on your site. Themes that don't describe their fields keep the look they had.
+* Style panel settings (field style, corner radius, label colour) still take priority.
+* Fix: floating labels no longer sit on top of the placeholder text.
+* Fix: consent text and choice options no longer pick up uppercase or letter spacing from the theme's label style.
+* Fix: the "Minimal" field style keeps its tint while the field has focus.
+
+= 1.15.3 =
+* New: the submit button takes your theme's own button style. Colours, corner radius, padding and font come from theme.json and the Site Editor, so a new form matches the buttons on the rest of your site without any setting. Classic themes give the button their accent colour (GeneratePress, Astra, Kadence, Blocksy).
+* Fix: in themes with a light button colour (e.g. Twenty Twenty-Three) the button text now uses the theme's text colour instead of white, so it stays readable.
+* Colours and radius set in the form's Style panel still take priority.
+* Tested up to WordPress 7.2.
+
+= 1.15.2 =
+* Changed: the Black Week notice says what Pro does for your forms, shows the price and the days left, and mentions how many submissions your forms have collected (counted on your site, nothing is sent anywhere).
+* Fix: the notice now shows in German even before WordPress has fetched the updated language pack.
+
+= 1.15.1 =
+* New: the new Flinkform mark as block icon and admin menu icon.
+* New: a notice for the Flinkform Pro Black Week offer (until 30 November 2026, admins only, can be dismissed for good, never shown when Pro is active or `flinkform_show_pro_upsell` is false).
+* Fix: clearer German wording in the Contact Form 7 importer's note about the confirmation mail.
+
 = 1.15.0 =
 * New: Contact Form 7 importer. Flinkform > Import from CF7 turns each CF7 form into a Flinkform form (fields, labels, notification and confirmation mail, success message), stores it as a synced pattern and switches every page that used it. Preview with a traffic light first, undo per form, CF7 itself is never changed.
 * New: five starter templates when you insert a form: contact, callback request, three-step project inquiry, appointment request and newsletter sign-up, each with a consent field.

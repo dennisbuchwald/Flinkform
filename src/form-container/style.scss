@@ -709,11 +709,15 @@
 		}
 
 		&__label {
-			font-weight: 600;
-			font-size: 0.95em;
-			// Author-picked label colour (Style panel, 1.12.0); unset
-			// inherits from the theme exactly as before.
-			color: var(--flinkform-label-color, inherit);
+			// 1.16.0: `--flinkform-theme-label-*` come from the theme's
+			// label element (theme.json `styles.elements.label`, WordPress
+			// 7.2), printed by Theme\FieldStyles only when the theme sets
+			// them. Without them everything stays as before.
+			font-weight: var(--flinkform-theme-label-font-weight, 600);
+			font-size: var(--flinkform-theme-label-font-size, 0.95em);
+			// Author-picked label colour (Style panel, 1.12.0) first, then
+			// the theme's label colour; unset inherits as before.
+			color: var(--flinkform-label-color, var(--flinkform-theme-label-color, inherit));
 		}
 
 		&__required {
@@ -729,10 +733,18 @@
 			/* Layout — explicit so theme rules with matching
 			 * specificity but different focus can't shift the
 			 * geometry of the field. */
+			// 1.16.0: every `--flinkform-theme-input-*` below comes from
+			// the theme's text input / select element (theme.json
+			// `styles.elements.textInput` / `select`, plus the Site
+			// Editor), printed by Theme\FieldStyles only when the theme
+			// describes them. The fallback is the look fields always had.
 			font: inherit;
-			line-height: 1.5;
+			font-family: var(--flinkform-theme-input-font-family, inherit);
+			font-size: var(--flinkform-theme-input-font-size, inherit);
+			font-weight: var(--flinkform-theme-input-font-weight, inherit);
+			line-height: var(--flinkform-theme-input-line-height, 1.5);
 			margin: 0;
-			padding: 0.6em 0.75em;
+			padding: var(--flinkform-theme-input-padding, 0.6em 0.75em);
 			width: 100%;
 			box-sizing: border-box;
 			min-height: auto;
@@ -742,12 +754,16 @@
 			 * longhand because themes commonly target only
 			 * background-color while leaving background-image alone;
 			 * specifying both makes the override total. */
-			background: transparent;
-			background-color: transparent;
-			color: inherit;
-			border: 1px solid currentColor;
-			border-radius: var(--flinkform-border-radius);
-			box-shadow: none;
+			background: var(--flinkform-theme-input-bg, transparent);
+			background-color: var(--flinkform-theme-input-bg, transparent);
+			color: var(--flinkform-theme-input-color, inherit);
+			border-width: var(--flinkform-theme-input-border-width, 1px);
+			border-style: var(--flinkform-theme-input-border-style, solid);
+			border-color: var(--flinkform-theme-input-border-color, currentColor);
+			// Style panel radius, then the theme's input radius, then the
+			// form-wide radius (theme custom radius → button → 6px).
+			border-radius: var(--flinkform-input-radius, var(--flinkform-theme-input-radius, var(--flinkform-border-radius)));
+			box-shadow: var(--flinkform-theme-input-shadow, none);
 			outline: 0;
 
 			/* Focus — theme :focus rules can sit at (0,2,1); our
@@ -757,22 +773,25 @@
 			 * doesn't repaint on click. */
 			&:focus,
 			&:focus-visible {
-				background: transparent;
-				background-color: transparent;
-				border-color: currentColor;
-				box-shadow: none;
+				background: var(--flinkform-theme-input-bg, transparent);
+				background-color: var(--flinkform-theme-input-bg, transparent);
+				border-color: var(--flinkform-theme-input-focus-border-color, var(--flinkform-theme-input-border-color, currentColor));
+				box-shadow: var(--flinkform-theme-input-focus-shadow, var(--flinkform-theme-input-shadow, none));
 			}
 
 			&:focus-visible {
-				outline: 2px solid var(--flinkform-color-primary);
-				outline-offset: 2px;
+				// A primary colour picked in the Style panel sets
+				// --flinkform-focus-ring (render.php) and beats the
+				// theme's focus outline, as it did before 1.16.
+				outline: var(--flinkform-focus-ring, var(--flinkform-theme-input-focus-outline, 2px solid var(--flinkform-color-primary)));
+				outline-offset: var(--flinkform-theme-input-focus-outline-offset, 2px);
 			}
 
 			/* iOS zooms the whole page into any field whose text is
 			 * smaller than 16px and does not zoom back out. Themes
 			 * with 14-15px body text triggered it on every tap. */
 			@media (pointer: coarse) {
-				font-size: max(16px, 1em);
+				font-size: max(16px, var(--flinkform-theme-input-font-size, 1em));
 			}
 		}
 
@@ -1125,7 +1144,20 @@
  * conflict via source order since they appear after base.
  * ------------------------------------------------------------------ */
 
-/* Field style — bordered (default) | underline | minimal. */
+/* Field style — bordered (default) | soft | underline | minimal.
+ *
+ * Since 1.16 the default "bordered" follows the theme's own field style
+ * where the theme describes one (Theme\FieldStyles). The other three are
+ * an explicit choice in the Style panel, so they set every property they
+ * stand for and win over the theme. */
+
+/* An invalid field always needs a visible line. A theme with borderless,
+ * filled fields gets one from --flinkform-theme-input-error-* (printed
+ * only for those themes); everyone else keeps their border as it is. */
+.flinkform-form.flinkform-form--field-style-bordered .flinkform-field--has-error .flinkform-field__input {
+	border-width: var(--flinkform-theme-input-error-width, var(--flinkform-theme-input-border-width, 1px));
+	border-style: var(--flinkform-theme-input-error-style, var(--flinkform-theme-input-border-style, solid));
+}
 /* Field style — soft: same full border as "bordered" but light gray
  * instead of currentColor. Gives the gentle, airy look common in
  * premium contact forms (CF7 defaults, Typeform embeds). Focus
@@ -1133,6 +1165,8 @@
  * outline ring — feels less "technical". */
 .flinkform-form.flinkform-form--field-style-soft {
 	.flinkform-field__input {
+		border-width: 1px;
+		border-style: solid;
 		border-color: #d0d0d0;
 		box-shadow: none;
 
@@ -1154,22 +1188,55 @@
 	}
 }
 
+.flinkform-form.flinkform-form--field-style-soft,
+.flinkform-form.flinkform-form--field-style-underline,
+.flinkform-form.flinkform-form--field-style-minimal {
+	// No theme field fill under these three: the line or the tint sits on
+	// the page. Reset at form level so the floating label, which reads
+	// the field colour while it rests inside, follows along.
+	--flinkform-theme-input-bg: initial;
+	--flinkform-theme-input-color: initial;
+}
+
 .flinkform-form.flinkform-form--field-style-underline {
 	.flinkform-field__input {
 		border-width: 0 0 1px 0;
+		border-style: solid;
 		border-radius: 0;
 		padding-left: 0;
 		padding-right: 0;
+		background: transparent;
+		background-color: transparent;
+		color: inherit;
+		box-shadow: none;
+
+		&:focus,
+		&:focus-visible {
+			background: transparent;
+			background-color: transparent;
+			box-shadow: none;
+		}
 	}
 }
 
 .flinkform-form.flinkform-form--field-style-minimal {
 	.flinkform-field__input {
 		border: 0;
+		box-shadow: none;
+		// The tint sits on the page, so the text follows the page too, not
+		// a text colour the theme picked for its own field background.
+		color: inherit;
 		// 6% currentColor on top of nothing — works on light and dark
 		// theme backgrounds without us having to know either of them.
 		background: color-mix(in srgb, currentColor 6%, transparent);
 		background-color: color-mix(in srgb, currentColor 6%, transparent);
+
+		&:focus,
+		&:focus-visible {
+			background: color-mix(in srgb, currentColor 6%, transparent);
+			background-color: color-mix(in srgb, currentColor 6%, transparent);
+			box-shadow: none;
+		}
 	}
 
 	.flinkform-field--has-error .flinkform-field__input {
@@ -1456,6 +1523,13 @@
 			padding-bottom: 0.6em;
 		}
 
+		// The resting label sits where the placeholder text is, so the two
+		// were printed on top of each other. The placeholder only shows
+		// once the field has focus and the label has moved up.
+		> .flinkform-field__input:not(:focus)::placeholder {
+			opacity: 0;
+		}
+
 		> .flinkform-field__label {
 			position: absolute;
 			grid-row: 1 / 2;
@@ -1467,6 +1541,9 @@
 			pointer-events: none;
 			font-weight: normal;
 			opacity: 0.7;
+			// Resting inside the field, so on the field's own background:
+			// a theme field colour (1.16.0) beats the page-side label colour.
+			color: var(--flinkform-label-color, var(--flinkform-theme-input-color, var(--flinkform-theme-label-color, inherit)));
 			background: transparent;
 			transform: translateY(-50%);
 			transform-origin: left center;
@@ -1478,7 +1555,9 @@
 			top: 0;
 			transform: translateY(var(--flinkform-notch-shift)) scale(0.85);
 			opacity: 1;
-			font-weight: 600;
+			font-weight: var(--flinkform-theme-label-font-weight, 600);
+			// Lifted onto the border line, so back on the page.
+			color: var(--flinkform-label-color, var(--flinkform-theme-label-color, inherit));
 			// The notch: with a resolved colour this strip paints over the
 			// input's top border exactly where the label sits. Transparent
 			// (and the label lifted clear of the line) until then.
@@ -1514,7 +1593,8 @@
 				top: 0;
 				transform: translateY(var(--flinkform-notch-shift)) scale(0.85);
 				opacity: 1;
-				font-weight: 600;
+				font-weight: var(--flinkform-theme-label-font-weight, 600);
+				color: var(--flinkform-label-color, var(--flinkform-theme-label-color, inherit));
 				background: var(--flinkform-page-background);
 			}
 		}
